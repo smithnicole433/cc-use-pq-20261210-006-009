@@ -3,6 +3,9 @@ import { h, head, link, money } from './widgets.js';
 
 const loaders = {
   estimate: () => import('./estimate.js'),
+  groups: () => import('./groups.js'),
+  group: () => import('./group-detail.js'),
+  'group-new': () => import('./group-form.js'),
   records: () => import('./register.js'),
   history: () => import('./history.js'),
   treasury: () => import('./treasury.js'),
@@ -59,7 +62,7 @@ async function render() {
     const content = view === 'home' ? await home(read) :
       await (await loaders[view]()).render({ query, read, preview, submit, report, refresh, live, go });
     if (!live()) return;
-    main.append(...content);
+    main.append(...content.filter(value => value != null && value !== false));
     main.dataset.work = view;
     performance.mark(view + ':ready');
   } catch (error) {

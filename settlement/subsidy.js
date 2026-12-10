@@ -26,7 +26,7 @@ export function budget(state, countyId) {
   return pools;
 }
 
-function subsidy(flow, funds) {
+export function applySubsidy(flow, funds) {
   const rule = policy(flow.app.policy);
   const used = {};
   const accepted = rule.uses.includes(flow.app.use) && flow.app.term >= rule.minTerm;
@@ -49,7 +49,7 @@ export function quote(state, raw) {
   const app = application(raw);
   const flow = cashflow(app);
   const pools = budget(state, app.county);
-  flow.months = subsidy(flow, pools);
+  flow.months = applySubsidy(flow, pools);
   const total = totals(flow);
   const annual = { gross: annualCost(flow, false), net: annualCost(flow, true) };
   return { flow, total, annual, pools, stamp: digest({ flow, total, annual, pools }) };

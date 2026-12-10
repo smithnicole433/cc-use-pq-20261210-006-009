@@ -11,6 +11,7 @@ import { budgetCheck, projectCash } from './settlement/statistics.js';
 import { movements } from './settlement/calendar.js';
 import { movementExport } from './journal/exports.js';
 import { details, chart, statement } from './journal/statement.js';
+import { groupDetail, groupMonths, listGroups } from './settlement/group.js';
 
 const json = 'application/json';
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
@@ -68,6 +69,18 @@ function queries(journal, url, response) {
     must(!region || county(region), 'county', '县域无效');
     must(!status || ['confirmed', 'cancelled', 'reserved'].includes(status), 'status', '状态无效');
     return { revision: state.revision, rows: list(state, region, status) };
+  }
+  if (path === 'groups') return { revision: state.revision, rows: listGroups(state) };
+  if (path === 'group') {
+    const id = args.get('id');
+    must(id && /^[1-9]\d{0,5}$/.test(id), 'group', '团组编号无效');
+    return groupDetail(state, Number(id));
+  }
+  if (path === 'group-months') {
+    const id = args.get('id'), member = args.get('member');
+    must(id && /^[1-9]\d{0,5}$/.test(id), 'group', '团组编号无效');
+    must(member && /^m[1-9]\d{0,3}$/.test(member), 'member', '成员编号无效');
+    return groupMonths(state, Number(id), member);
   }
   must(['statement', 'chart', 'csv'].includes(path), 'route', '不存在该接口', 404);
   const id = args.get('id');

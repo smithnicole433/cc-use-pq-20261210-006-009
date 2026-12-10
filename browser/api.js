@@ -5,7 +5,8 @@ export async function call(path, query = {}, { signal, body } = {}) {
       body: JSON.stringify(body) } : {}),
   });
   const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.message), { code: result.code, status: response.status });
+  if (!response.ok) throw Object.assign(new Error(result.message),
+    { code: result.code, status: response.status, detail: result.detail });
   return result;
 }
 

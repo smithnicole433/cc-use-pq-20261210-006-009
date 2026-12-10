@@ -5,6 +5,10 @@ import { directory } from '../terms/catalog.js';
 import { must } from '../terms/checks.js';
 import { budget, digest } from '../settlement/subsidy.js';
 import { placeHold, resolveHold, verifyDecision } from '../settlement/decisions.js';
+import {
+  acceptGroupMember, createGroup, exitGroupMember, groupRevisionMarkers,
+  recompareGroup, setGroupOrder, updateGroupMember, verifyGroups,
+} from '../settlement/group.js';
 
 const schema = `
 CREATE TABLE IF NOT EXISTS ledger (
@@ -16,11 +20,16 @@ CREATE TABLE IF NOT EXISTS actions (
   result TEXT NOT NULL CHECK(json_valid(result))
 ) STRICT;
 `;
-const actions = { reserve: placeHold, conclude: resolveHold };
+const actions = {
+  reserve: placeHold, conclude: resolveHold,
+  'group-create': createGroup, 'group-order': setGroupOrder, 'group-update': updateGroupMember,
+  'group-exit': exitGroupMember, 'group-recompare': recompareGroup, 'group-accept': acceptGroupMember,
+};
 
 function check(state) {
   must(Array.isArray(state.quotes) && Number.isSafeInteger(state.revision) && state.revision >= state.quotes.length,
     'storage', '额度账册损坏', 500);
+  if (!Array.isArray(state.groups)) state.groups = [];
   const revisions = [];
   for (const [index, row] of state.quotes.entries()) {
     must(row.id === index + 1, 'storage', '测算编号失去连续性', 500);
@@ -31,8 +40,12 @@ function check(state) {
       revisions.push(row.outcome.revision);
     }
   }
-  must(revisions.sort((a, b) => a - b).length === state.revision &&
-    revisions.every((revision, i) => revision === i + 1), 'storage', '额度变动次序不完整', 500);
+  verifyGroups(state);
+  revisions.push(...groupRevisionMarkers(state));
+  // 同一笔办理会同时留下报价修订与团组事件修订，按事务去重后必须正好覆盖 1..revision。
+  const sequence = [...new Set(revisions)].sort((a, b) => a - b);
+  must(sequence.length === state.revision && sequence.every((revision, i) => revision === i + 1),
+    'storage', '额度变动次序不完整', 500);
   for (const county of directory().counties) {
     must(Object.values(budget(state, county.id)).every(row => row.available >= 0),
       'storage', '年度池超出预算', 500);
@@ -60,7 +73,11 @@ export function openJournal(filename, clock = () => new Date()) {
   const update = db.prepare('UPDATE ledger SET payload=? WHERE slot=1');
   const replay = db.prepare('SELECT seal,result FROM actions WHERE request=?');
   const save = db.prepare('INSERT INTO actions VALUES(?,?,?)');
-  const snapshot = () => JSON.parse(read.get().payload);
+  const snapshot = () => {
+    const state = JSON.parse(read.get().payload);
+    if (!Array.isArray(state.groups)) state.groups = [];
+    return state;
+  };
 
   function perform(action, key, data) {
     must(Object.hasOwn(actions, action), 'action', '不存在这个办理操作', 404);
@@ -76,6 +93,7 @@ export function openJournal(filename, clock = () => new Date()) {
         return { ...JSON.parse(existing.result), replayed: true };
       }
       const state = snapshot();
+      if (!Array.isArray(state.groups)) state.groups = [];
       const result = actions[action](state, data, clock().toISOString());
       const receipt = { result, revision: ++state.revision, replayed: false };
       check(state);

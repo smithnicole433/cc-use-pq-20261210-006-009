@@ -34,3 +34,36 @@ canvas { width: 100%; height: auto; display: block; }
 #status:empty { margin: 0; }
 @media (max-width: 660px) { .columns { grid-template-columns: minmax(0, 1fr); } }
 [data-focus="true"] { background: #d6ebe7; font-weight: 700; }
+
+/* 团组比选与实际办理 */
+.chip { display: inline-block; padding: 2px 11px; border-radius: 999px; font-size: .84rem;
+  background: #e2efeb; color: #1d524d; border: 1px solid #b9d4cd; white-space: nowrap; }
+.chip-warn { background: #f8e5d9; color: #8b331b; border-color: #dfa98c; }
+.scope-note { background: #eef4f3; border-left: 4px solid #214e4c; padding: 10px 12px; border-radius: 4px; }
+.group-summary .line { align-items: center; }
+.member-card { display: grid; gap: 10px; }
+.member-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.member-head h3 { margin: 0; font-size: 1.08rem; }
+.rank-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 34px;
+  height: 26px; padding: 0 8px; border-radius: 999px; background: #163b3d; color: #fff;
+  font-size: .82rem; font-weight: 700; }
+.member-total { font-weight: 600; font-size: .94rem; }
+.drift-row { background: #fbeee7; }
+.drift-box { background: #fbeee7; border: 1px solid #dfa98c; border-radius: 6px; padding: 13px 15px;
+  display: grid; gap: 7px; }
+.drift-box h2 { color: #8b331b; }
+.drift-title { font-weight: 700; color: #8b331b; margin: 0; }
+.order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.order-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: #f4f9f7; border: 1px solid #cdded9; border-radius: 6px; padding: 8px 10px; }
+.order-name { flex: 1 1 auto; min-width: 120px; font-weight: 600; }
+.order-actions { display: inline-flex; gap: 8px; }
+.inline-form { display: grid; gap: 9px; padding-top: 4px; border-top: 1px dashed #c3d6d1; }
+.btn-ghost { background: #eef4f3; color: #214e4c; border-color: #7fa39c; }
+.btn-danger { background: #8b331b; border-color: #8b331b; }
+.months-dock { scroll-margin-bottom: 20px; }
+.member-editor { display: grid; gap: 11px; }
+@media (max-width: 660px) {
+  .order-actions button { min-height: 40px; padding: 6px 12px; }
+  .member-card .table table { font-size: .86rem; }
+}
